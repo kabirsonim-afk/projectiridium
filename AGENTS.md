@@ -8,3 +8,8 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Project architecture
+
+- Keep Iridium as a single scrolling product page at `/`; its compact section navigation is intentionally anchor-based.
+- Keep the interactive hero background dependency-free with Canvas and reduced-motion support for a lightweight first load.
