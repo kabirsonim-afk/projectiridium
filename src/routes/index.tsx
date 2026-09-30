@@ -89,6 +89,17 @@ function SignalField() {
     let height = 0;
     let pointerX = 0.72;
     let pointerY = 0.28;
+    type Meteor = { x: number; y: number; length: number; speed: number; width: number; alpha: number };
+    let meteors: Meteor[] = [];
+
+    const resetMeteor = (meteor: Meteor, initial = false) => {
+      meteor.x = Math.random() * (width + 360) - 120;
+      meteor.y = initial ? Math.random() * height : -120 - Math.random() * 360;
+      meteor.length = 70 + Math.random() * 150;
+      meteor.speed = 5 + Math.random() * 8;
+      meteor.width = Math.random() > 0.82 ? 2 : 1;
+      meteor.alpha = 0.28 + Math.random() * 0.58;
+    };
 
     const resize = () => {
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -99,6 +110,13 @@ function SignalField() {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const meteorCount = Math.max(7, Math.min(16, Math.floor(width / 110)));
+      meteors = Array.from({ length: meteorCount }, (_, index) => {
+        const meteor = { x: 0, y: 0, length: 0, speed: 0, width: 1, alpha: 0 };
+        resetMeteor(meteor, true);
+        meteor.y -= index * 65;
+        return meteor;
+      });
     };
 
     const move = (event: PointerEvent) => {
@@ -124,6 +142,32 @@ function SignalField() {
       glow.addColorStop(1, "rgba(217,31,44,0)");
       context.fillStyle = glow;
       context.fillRect(0, 0, width, height);
+
+      for (const meteor of meteors) {
+        const tailX = meteor.x - meteor.length * 0.58;
+        const tailY = meteor.y - meteor.length;
+        const trail = context.createLinearGradient(tailX, tailY, meteor.x, meteor.y);
+        trail.addColorStop(0, "rgba(217,31,44,0)");
+        trail.addColorStop(0.72, `rgba(217,31,44,${meteor.alpha * 0.48})`);
+        trail.addColorStop(1, `rgba(242,242,242,${meteor.alpha})`);
+        context.beginPath();
+        context.moveTo(tailX, tailY);
+        context.lineTo(meteor.x, meteor.y);
+        context.strokeStyle = trail;
+        context.lineWidth = meteor.width;
+        context.lineCap = "round";
+        context.stroke();
+        context.beginPath();
+        context.arc(meteor.x, meteor.y, meteor.width * 1.35, 0, Math.PI * 2);
+        context.fillStyle = `rgba(255,255,255,${meteor.alpha})`;
+        context.fill();
+
+        if (!reduced) {
+          meteor.y += meteor.speed;
+          meteor.x += meteor.speed * 0.58;
+          if (meteor.y - meteor.length > height || meteor.x - meteor.length > width) resetMeteor(meteor);
+        }
+      }
       if (!reduced) frame = requestAnimationFrame(draw);
     };
 
@@ -257,8 +301,8 @@ function IridiumPage() {
             <div><h3>Immediate execution</h3><p>Move from idea to output without stepping through unnecessary screens or configuration.</p></div>
             <div className="signal-graph" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
           </article>
-          <article className="bento-card"><span className="card-number">02</span><div className="feature-icon"><Braces size={20} /></div><h3>Purpose-built editor</h3><p>A clean Luau workspace with project files, tabs, search, and readable output.</p></article>
-          <article className="bento-card status-card"><span className="card-number">03</span><div className="feature-icon"><Activity size={20} /></div><h3>Signal clarity</h3><p>Connection and execution states stay visible when they matter.</p><div className="status-readout"><span className="live-dot" /> READY</div></article>
+          <article className="bento-card score-card"><span className="card-number">02</span><div className="feature-icon"><Braces size={20} /></div><div className="capability-score"><strong>100%</strong><span>sUNC</span></div><p>Complete sUNC environment support for broad script compatibility.</p></article>
+          <article className="bento-card score-card"><span className="card-number">03</span><div className="feature-icon"><Gauge size={20} /></div><div className="capability-score"><strong>100%</strong><span>UNC</span></div><p>Full UNC compatibility across the complete function set.</p></article>
           <article className="bento-card"><span className="card-number">04</span><div className="feature-icon"><ShieldCheck size={20} /></div><h3>Focused control</h3><p>Session tools are kept close without crowding the code.</p></article>
           <article className="bento-card wide-card"><span className="card-number">05</span><div className="wide-content"><div className="feature-icon"><Cpu size={20} /></div><div><h3>Native Windows experience</h3><p>A desktop-first interface designed to feel fast, familiar, and precise.</p></div></div><div className="platform-lockup"><span>WIN</span><strong>10 / 11</strong><small>64-BIT</small></div></article>
         </div>
@@ -267,10 +311,9 @@ function IridiumPage() {
       <section className="performance" id="status">
         <div className="section-wrap performance-inner">
           <div className="performance-copy"><span className="kicker">03 / SYSTEM</span><h2>Read the signal.<br /><em>Stay in control.</em></h2><p>Every important state has a place: connection, runtime, editor, and output. Nothing is buried.</p></div>
-          <div className="telemetry">
-            <div className="telemetry-top"><span><Activity size={14} /> LIVE TELEMETRY</span><span className="status-label"><i /> ONLINE</span></div>
-            <div className="telemetry-grid"><div><small>PLATFORM</small><strong>WINDOWS</strong><span>10 / 11 · x64</span></div><div><small>CHANNEL</small><strong>STABLE</strong><span>Build 01</span></div><div><small>WORKSPACE</small><strong>READY</strong><span>Awaiting input</span></div></div>
-            <div className="waveform" aria-hidden="true">{Array.from({ length: 44 }, (_, i) => <i key={i} style={{ height: `${14 + ((i * 17) % 38)}px` }} />)}</div>
+          <div className="telemetry ready-panel">
+            <div className="telemetry-top"><span><Activity size={14} /> SYSTEM STATUS</span><span className="ready-label"><i /> LIVE</span></div>
+            <div className="ready-state"><span className="ready-orbit" aria-hidden="true"><i /></span><div><small>IRIDIUM STATUS</small><strong>READY</strong><p>All systems operational</p></div></div>
           </div>
         </div>
       </section>
