@@ -294,7 +294,7 @@ function IridiumPage() {
               <li><i /><div><strong>.NET Framework 4.8 required</strong><p>You must have .NET Framework 4.8 installed on Windows before running Iridium.</p></div></li>
             </ul>
             <div className="notice-actions">
-              <a className="primary-action" href="https://link-target.net/9925798/rQLgPm52QwL3" target="_blank" rel="noopener noreferrer"><Download size={17} /> Continue to download</a>
+              <a className="primary-action" href="https://work.ink/33yZ/iridium-download" target="_blank" rel="noopener noreferrer"><Download size={17} /> Continue to download</a>
               <button className="notice-cancel" type="button" onClick={() => setDownloadOpen(false)}>Not now</button>
             </div>
             <p className="notice-foot">This opens the official Iridium download page in a new tab.</p>
