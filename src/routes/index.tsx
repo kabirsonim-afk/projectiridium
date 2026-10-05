@@ -190,6 +190,16 @@ function ProductWindow() {
 
 function IridiumPage() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [downloadOpen, setDownloadOpen] = useState(false);
+
+  useEffect(() => {
+    if (!downloadOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setDownloadOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [downloadOpen]);
 
   return (
     <main className="site-shell">
@@ -260,10 +270,37 @@ function IridiumPage() {
         <div className="download-mark"><MeteorMark /></div>
         <span className="kicker">04 / DOWNLOAD</span>
         <h2>ENTER THE<br /><em>IRIDIUM FIELD.</em></h2>
-        <p>The Iridium Windows build is being prepared. Join the official channel for release updates.</p>
-        <button className="download-disabled" type="button" disabled title="The official download link has not been supplied"><Download size={19} /> Download coming soon</button>
+        <p>The Iridium Windows build is live. Read the two notices below before starting the download.</p>
+        <button className="download-button" type="button" onClick={() => setDownloadOpen(true)}><Download size={19} /> Download for Windows</button>
         <div className="download-meta"><span>WINDOWS 10 / 11</span><i /><span>64-BIT</span><i /><span>BUILD 01</span></div>
       </section>
+
+      {downloadOpen && (
+        <div className="download-overlay" role="presentation" onClick={() => setDownloadOpen(false)}>
+          <div
+            className="download-notice"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="download-notice-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="notice-top">
+              <span className="notice-eyebrow"><span className="live-dot" /> PRE-DOWNLOAD NOTICE</span>
+              <button className="notice-close" type="button" aria-label="Close notice" onClick={() => setDownloadOpen(false)}><X size={18} /></button>
+            </div>
+            <h3 id="download-notice-title">READ BEFORE<br /><em>YOU DOWNLOAD.</em></h3>
+            <ul className="notice-list">
+              <li><i /><div><strong>Please do bulk download</strong><p>Download everything in one pass instead of grabbing files one by one.</p></div></li>
+              <li><i /><div><strong>.NET Framework 4.8 required</strong><p>You must have .NET Framework 4.8 installed on Windows before running Iridium.</p></div></li>
+            </ul>
+            <div className="notice-actions">
+              <a className="primary-action" href="https://link-target.net/9925798/rQLgPm52QwL3" target="_blank" rel="noopener noreferrer"><Download size={17} /> Continue to download</a>
+              <button className="notice-cancel" type="button" onClick={() => setDownloadOpen(false)}>Not now</button>
+            </div>
+            <p className="notice-foot">This opens the official Iridium download page in a new tab.</p>
+          </div>
+        </div>
+      )}
 
       <footer>
         <a className="brand footer-brand" href="#top"><MeteorMark compact /><span>IRIDIUM</span></a>
