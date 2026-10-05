@@ -186,7 +186,29 @@ h1 span, h2 em { color: var(--signal); font-style: normal; }
 .download-mark { color: var(--signal); margin-bottom: 25px; filter: drop-shadow(0 0 20px color-mix(in oklab, var(--signal) 50%, transparent)); }
 .download-section .kicker { margin-bottom: 19px; }
 .download-section p { max-width: 510px; margin: 27px auto; color: var(--muted-foreground); line-height: 1.7; font-size: .88rem; }
-.download-disabled { min-height: 52px; padding: 0 24px; display: inline-flex; align-items: center; gap: 9px; border: 1px solid color-mix(in oklab, var(--signal) 48%, transparent); background: color-mix(in oklab, var(--signal) 12%, transparent); color: color-mix(in oklab, var(--foreground) 56%, transparent); text-transform: uppercase; font-size: .7rem; font-weight: 700; letter-spacing: .1em; cursor: not-allowed; }
+.download-button { min-height: 52px; padding: 0 26px; display: inline-flex; align-items: center; gap: 9px; border: 1px solid color-mix(in oklab, var(--signal) 55%, transparent); background: color-mix(in oklab, var(--signal) 14%, transparent); color: var(--foreground); text-transform: uppercase; font-size: .7rem; font-weight: 700; letter-spacing: .1em; cursor: pointer; transition: background var(--motion-fast) ease, border-color var(--motion-fast) ease, transform var(--motion-fast) ease; }
+.download-button:hover { background: color-mix(in oklab, var(--signal) 24%, transparent); border-color: var(--signal); transform: translateY(-1px); }
+.download-overlay { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 22px; background: color-mix(in oklab, var(--background) 78%, transparent); backdrop-filter: blur(9px); animation: notice-in var(--motion-fast) ease both; }
+.download-notice { width: min(520px, 100%); border: 1px solid color-mix(in oklab, var(--signal) 30%, transparent); background: color-mix(in oklab, var(--card) 92%, transparent); padding: 30px 30px 24px; box-shadow: 0 30px 90px rgba(0,0,0,.55), 0 0 60px color-mix(in oklab, var(--signal) 8%, transparent); animation: notice-rise var(--motion-base) ease both; }
+.notice-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.notice-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: .56rem; letter-spacing: .16em; color: var(--muted-foreground); }
+.notice-close { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--border); background: transparent; color: var(--muted-foreground); cursor: pointer; transition: color var(--motion-fast) ease, border-color var(--motion-fast) ease; }
+.notice-close:hover { color: var(--foreground); border-color: color-mix(in oklab, var(--signal) 45%, transparent); }
+.download-notice h3 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.7rem, 3.4vw, 2.2rem); line-height: .96; }
+.download-notice h3 em { font-style: normal; color: var(--signal); }
+.notice-list { list-style: none; margin: 22px 0; padding: 0; display: grid; gap: 12px; }
+.notice-list li { display: flex; gap: 12px; padding: 13px 14px; border: 1px solid var(--border); background: color-mix(in oklab, var(--foreground) 3%, transparent); }
+.notice-list li > i { flex: none; width: 6px; height: 6px; margin-top: 6px; background: var(--signal); transform: rotate(45deg); box-shadow: 0 0 10px color-mix(in oklab, var(--signal) 60%, transparent); }
+.notice-list strong { display: block; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; }
+.notice-list p { margin: 4px 0 0; color: var(--muted-foreground); font-size: .8rem; line-height: 1.6; }
+.notice-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.notice-actions .primary-action { min-height: 48px; }
+.notice-cancel { min-height: 48px; padding: 0 18px; border: 1px solid var(--border); background: transparent; color: var(--muted-foreground); text-transform: uppercase; font-size: .66rem; font-weight: 700; letter-spacing: .1em; cursor: pointer; transition: color var(--motion-fast) ease, border-color var(--motion-fast) ease; }
+.notice-cancel:hover { color: var(--foreground); border-color: var(--foreground); }
+.notice-foot { margin: 18px 0 0; font-family: var(--font-mono); font-size: .6rem; letter-spacing: .08em; color: color-mix(in oklab, var(--foreground) 36%, transparent); }
+@keyframes notice-in { from { opacity: 0; } }
+@keyframes notice-rise { from { opacity: 0; transform: translateY(16px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .download-overlay, .download-notice { animation: none; } .download-button { transition: none; } }
 .download-meta { margin-top: 22px; display: flex; align-items: center; gap: 13px; color: color-mix(in oklab, var(--foreground) 34%, transparent); font-size: .54rem; letter-spacing: .13em; }
 .download-meta i { width: 3px; height: 3px; background: var(--signal); transform: rotate(45deg); }
 footer { width: min(1380px, calc(100% - 64px)); min-height: 105px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); }
