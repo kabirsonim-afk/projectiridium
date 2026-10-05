@@ -4,26 +4,15 @@ import {
   Activity,
   ArrowDown,
   Braces,
-  ChevronRight,
-  CircleCheck,
-  Copy,
   Cpu,
   Download,
-  FolderOpen,
   Gauge,
-  Maximize2,
   Menu,
-  Play,
-  Plus,
-  RotateCcw,
-  Search,
-  Settings,
   ShieldCheck,
-  Sparkles,
-  Terminal,
   X,
   Zap,
 } from "lucide-react";
+import interfaceAsset from "@/assets/iridium-interface.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -45,19 +34,6 @@ export const Route = createFileRoute("/")({
   }),
   component: IridiumPage,
 });
-
-const scriptLines = [
-  ["1", "local Players = game:GetService(\"Players\")"],
-  ["2", "local RunService = game:GetService(\"RunService\")"],
-  ["3", ""],
-  ["4", "local player = Players.LocalPlayer"],
-  ["5", "local signal = Iridium:CreateSignal()"],
-  ["6", ""],
-  ["7", "signal:Connect(function(runtime)"],
-  ["8", "    runtime:Synchronize()"],
-  ["9", "    print(\"Iridium ready\")"],
-  ["10", "end)"],
-];
 
 function MeteorMark({ compact = false }: { compact?: boolean }) {
   return (
@@ -205,47 +181,9 @@ function ProductWindow() {
   return (
     <div className="product-stage" onPointerMove={handleMove} onPointerLeave={reset} ref={ref}>
       <div className="product-glow" />
-      <div className="app-window">
-        <div className="window-bar">
-          <div className="window-brand"><MeteorMark compact /><span>IRIDIUM</span></div>
-          <div className="window-title">Workspace / main.lua</div>
-          <div className="window-actions"><span /><span /><Maximize2 size={12} /><X size={13} /></div>
-        </div>
-        <div className="app-body">
-          <aside className="tool-rail" aria-label="Editor tools">
-            <button type="button" aria-label="Files" className="tool-active"><FolderOpen size={17} /></button>
-            <button type="button" aria-label="Search"><Search size={17} /></button>
-            <button type="button" aria-label="Scripts"><Braces size={17} /></button>
-            <button type="button" aria-label="Settings"><Settings size={17} /></button>
-          </aside>
-          <aside className="file-panel">
-            <div className="panel-heading"><span>EXPLORER</span><Plus size={13} /></div>
-            <div className="folder-row"><ChevronRight size={11} /> IRIDIUM WORKSPACE</div>
-            <div className="file-row active"><Braces size={13} />main.lua</div>
-            <div className="file-row"><Braces size={13} />movement.lua</div>
-            <div className="file-row"><Braces size={13} />visuals.lua</div>
-          </aside>
-          <section className="editor-pane">
-            <div className="tabs"><span className="tab-active"><Braces size={12} /> main.lua <X size={11} /></span></div>
-            <div className="code-area">
-              {scriptLines.map(([number, code]) => (
-                <div className="code-line" key={number}>
-                  <span>{number}</span><code>{code}</code>
-                </div>
-              ))}
-            </div>
-            <div className="console">
-              <div className="console-head"><span>TERMINAL</span><span>OUTPUT</span><span>PROBLEMS</span><X size={11} /></div>
-              <p><span>[Iridium]</span> Runtime initialized</p>
-              <p><span>[Signal]</span> Target connection established</p>
-              <p><span>[Output]</span> Iridium ready<span className="cursor">_</span></p>
-            </div>
-          </section>
-        </div>
-        <div className="status-bar">
-          <span><CircleCheck size={11} /> Connected</span><span>main.lua</span><span>Ln 10, Col 4</span><span>UTF-8</span><span>Luau</span>
-        </div>
-      </div>
+      <figure className="interface-frame">
+        <img src={interfaceAsset.url} alt="Iridium executor interface showing the Explorer, script workspace, and terminal" />
+      </figure>
     </div>
   );
 }

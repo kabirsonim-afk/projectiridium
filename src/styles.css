@@ -117,43 +117,8 @@ h1 span, h2 em { color: var(--signal); font-style: normal; }
 .hero-visual { min-width: 0; perspective: 1400px; }
 .product-stage { --tilt-x: 0deg; --tilt-y: 0deg; position: relative; transform: perspective(1400px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)); transition: transform .14s ease-out; }
 .product-glow { position: absolute; inset: 12% 8%; background: color-mix(in oklab, var(--signal) 24%, transparent); filter: blur(80px); z-index: -1; }
-.app-window { position: relative; overflow: hidden; min-height: 476px; border: 1px solid color-mix(in oklab, var(--foreground) 15%, transparent); border-radius: var(--radius-lg); background: color-mix(in oklab, var(--panel) 94%, transparent); box-shadow: 0 45px 100px color-mix(in oklab, var(--background) 80%, transparent), 0 0 42px color-mix(in oklab, var(--signal) 13%, transparent); backdrop-filter: blur(18px); }
-.window-bar { height: 45px; padding: 0 13px; display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; border-bottom: 1px solid var(--border); background: color-mix(in oklab, var(--panel-raised) 78%, transparent); }
-.window-brand { display: flex; align-items: center; gap: 7px; font-family: var(--font-display); color: var(--foreground); font-size: .58rem; letter-spacing: .13em; }
-.window-brand svg { color: var(--signal); }
-.window-title { text-align: center; font-size: .58rem; color: var(--muted-foreground); }
-.window-actions { justify-self: end; display: flex; gap: 15px; align-items: center; color: var(--muted-foreground); }
-.window-actions span { width: 4px; height: 4px; border-radius: 50%; background: var(--muted-foreground); }
-.app-body { min-height: 402px; display: grid; grid-template-columns: 47px 156px 1fr; }
-.tool-rail { padding: 13px 0; display: flex; flex-direction: column; align-items: center; gap: 9px; border-right: 1px solid var(--border); background: color-mix(in oklab, var(--background) 52%, var(--panel)); }
-.tool-rail button { width: 34px; height: 34px; display: grid; place-items: center; background: transparent; border: 0; color: color-mix(in oklab, var(--foreground) 40%, transparent); border-radius: var(--radius-sm); }
-.tool-rail button:hover, .tool-rail .tool-active { color: var(--foreground); background: var(--panel-raised); }
-.tool-rail .tool-active { position: relative; }
-.tool-rail .tool-active::before { content: ""; position: absolute; left: -7px; height: 22px; width: 2px; background: var(--signal); }
-.file-panel { border-right: 1px solid var(--border); padding-top: 14px; background: color-mix(in oklab, var(--panel) 92%, transparent); }
-.panel-heading { padding: 0 12px 12px; display: flex; align-items: center; justify-content: space-between; color: var(--muted-foreground); font-size: .54rem; letter-spacing: .13em; }
-.folder-row, .file-row { min-height: 30px; padding: 0 10px; display: flex; align-items: center; gap: 6px; font-size: .58rem; color: var(--muted-foreground); }
-.folder-row { font-weight: 700; color: color-mix(in oklab, var(--foreground) 70%, transparent); }
-.file-row { padding-left: 25px; }
-.file-row.active { color: var(--foreground); background: var(--panel-raised); border-left: 2px solid var(--signal); padding-left: 23px; }
-.editor-pane { min-width: 0; display: grid; grid-template-rows: 34px 1fr 123px; }
-.tabs { display: flex; background: color-mix(in oklab, var(--background) 38%, var(--panel)); border-bottom: 1px solid var(--border); }
-.tab-active { padding: 0 14px; display: flex; align-items: center; gap: 7px; font-size: .57rem; border-right: 1px solid var(--border); border-top: 1px solid var(--signal); background: var(--panel); }
-.code-area { padding: 16px 0; background: color-mix(in oklab, var(--background) 30%, var(--panel)); }
-.code-line { min-height: 21px; display: grid; grid-template-columns: 40px 1fr; font-family: var(--font-mono); font-size: .63rem; line-height: 1.75; }
-.code-line > span { text-align: right; padding-right: 13px; color: color-mix(in oklab, var(--foreground) 25%, transparent); user-select: none; }
-.code-line code { color: color-mix(in oklab, var(--foreground) 77%, transparent); white-space: pre; }
-.code-line:nth-child(5) code, .code-line:nth-child(7) code, .code-line:nth-child(9) code { color: color-mix(in oklab, var(--signal) 72%, var(--foreground)); }
-.console { padding: 0 14px; border-top: 1px solid var(--border); background: color-mix(in oklab, var(--background) 56%, var(--panel)); font-family: var(--font-mono); font-size: .57rem; color: var(--muted-foreground); }
-.console-head { height: 31px; display: flex; align-items: center; gap: 17px; font-family: var(--font-sans); font-size: .5rem; letter-spacing: .1em; color: color-mix(in oklab, var(--foreground) 38%, transparent); border-bottom: 1px solid var(--border); }
-.console-head span:first-child { height: 100%; display: flex; align-items: center; color: var(--foreground); border-bottom: 1px solid var(--signal); }
-.console-head svg { margin-left: auto; }
-.console p { margin: 8px 0 0; }
-.console p span { color: var(--signal); }
-.cursor { animation: cursor .8s steps(1) infinite; }
-.status-bar { height: 29px; padding: 0 13px; display: flex; align-items: center; justify-content: flex-end; gap: 17px; color: color-mix(in oklab, var(--foreground) 43%, transparent); background: var(--panel-raised); border-top: 1px solid var(--border); font-size: .52rem; }
-.status-bar span:first-child { margin-right: auto; color: var(--foreground); display: flex; align-items: center; gap: 5px; }
-.status-bar span:first-child svg { color: var(--signal); }
+.interface-frame { position: relative; margin: 0; overflow: hidden; aspect-ratio: 1185 / 768; border: 1px solid color-mix(in oklab, var(--foreground) 15%, transparent); border-radius: var(--radius-lg); background: var(--panel); box-shadow: 0 45px 100px color-mix(in oklab, var(--background) 80%, transparent), 0 0 42px color-mix(in oklab, var(--signal) 13%, transparent); }
+.interface-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hero-index { position: absolute; bottom: 25px; left: 32px; display: flex; align-items: center; gap: 10px; color: color-mix(in oklab, var(--foreground) 28%, transparent); font-size: .6rem; transform: rotate(-90deg); transform-origin: left center; }
 .hero-index i { width: 45px; height: 1px; background: var(--border); }
 
@@ -259,13 +224,7 @@ footer p { margin: 0; color: var(--muted-foreground); font-size: .63rem; }
   .hero-actions { align-items: flex-start; flex-direction: column; }
   .hero-specs { flex-wrap: wrap; gap: 10px 14px; }
   .hero-specs span + span { padding-left: 14px; }
-  .app-window { min-height: 390px; }
-  .app-body { min-height: 325px; grid-template-columns: 40px 1fr; }
-  .file-panel { display: none; }
-  .editor-pane { grid-template-rows: 32px 1fr 105px; }
-  .code-line { font-size: .55rem; grid-template-columns: 32px 1fr; }
-  .console { font-size: .5rem; }
-  .status-bar span:nth-child(n+3) { display: none; }
+  .interface-frame { border-radius: var(--radius-md); }
   .statement-band { height: 62px; }
   .capabilities { padding-top: 85px; padding-bottom: 90px; }
   .bento-card, .bento-main, .wide-card { grid-column: 1 / -1; grid-row: auto; min-height: 230px; }
