@@ -201,6 +201,62 @@ function IridiumPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [downloadOpen]);
 
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!("IntersectionObserver" in window)) return;
+
+    const targets = document.querySelectorAll<HTMLElement>(
+      ".section-heading, .bento-card, .performance-copy, .ready-panel, .download-section > *",
+    );
+    document.documentElement.classList.add("motion-ready");
+    targets.forEach((target) => target.classList.add("scroll-reveal"));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -36px 0px" },
+    );
+    targets.forEach((target) => observer.observe(target));
+
+    return () => {
+      observer.disconnect();
+      document.documentElement.classList.remove("motion-ready");
+    };
+  }, []);
+
+  useEffect(() => {
+    const cards = document.querySelectorAll<HTMLElement>(".bento-card");
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      const card = event.currentTarget as HTMLElement;
+      const bounds = card.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+      const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+      card.style.setProperty("--card-tilt-x", `${y * -3}deg`);
+      card.style.setProperty("--card-tilt-y", `${x * 3}deg`);
+    };
+    const onLeave = (event: PointerEvent) => {
+      const card = event.currentTarget as HTMLElement;
+      card.style.setProperty("--card-tilt-x", "0deg");
+      card.style.setProperty("--card-tilt-y", "0deg");
+    };
+
+    cards.forEach((card) => {
+      card.addEventListener("pointermove", onMove);
+      card.addEventListener("pointerleave", onLeave);
+    });
+    return () => {
+      cards.forEach((card) => {
+        card.removeEventListener("pointermove", onMove);
+        card.removeEventListener("pointerleave", onLeave);
+      });
+    };
+  }, []);
+
   return (
     <main className="site-shell">
       <section className="hero" id="top">
@@ -270,7 +326,7 @@ function IridiumPage() {
         <div className="download-mark"><MeteorMark /></div>
         <span className="kicker">04 / DOWNLOAD</span>
         <h2>ENTER THE<br /><em>IRIDIUM FIELD.</em></h2>
-        <p>The Iridium Windows build is live. Read the two notices below before starting the download.</p>
+        <p>The Iridium Windows build is live. Check the requirements before starting the download.</p>
         <button className="download-button" type="button" onClick={() => setDownloadOpen(true)}><Download size={19} /> Download for Windows</button>
         <div className="download-meta"><span>WINDOWS 10 / 11</span><i /><span>64-BIT</span><i /><span>BUILD 01</span></div>
       </section>
@@ -290,8 +346,8 @@ function IridiumPage() {
             </div>
             <h3 id="download-notice-title">READ BEFORE<br /><em>YOU DOWNLOAD.</em></h3>
             <ul className="notice-list">
-              <li><i /><div><strong>Please do bulk download</strong><p>Download everything in one pass instead of grabbing files one by one.</p></div></li>
-              <li><i /><div><strong>.NET Framework 4.8 required</strong><p>You must have .NET Framework 4.8 installed on Windows before running Iridium.</p></div></li>
+              <li><i /><div><strong>.NET 10.0 required</strong><p>Install .NET 10.0 on Windows before running Iridium.</p></div></li>
+              <li><i /><div><strong>Run as administrator</strong><p>After downloading, right-click Iridium and choose “Run as administrator.”</p></div></li>
             </ul>
             <div className="notice-actions">
               <a className="primary-action" href="https://work.ink/33yZ/iridium-download" target="_blank" rel="noopener noreferrer"><Download size={17} /> Continue to download</a>
