@@ -347,7 +347,7 @@ function IridiumPage() {
             <h3 id="download-notice-title">READ BEFORE<br /><em>YOU DOWNLOAD.</em></h3>
             <ul className="notice-list">
               <li><i /><div><strong>.NET 10.0 required</strong><p>Install .NET 10.0 on Windows before running Iridium.</p></div></li>
-              <li><i /><div><strong>Run as administrator</strong><p>After downloading, right-click Iridium and choose “Run as administrator.”</p></div></li>
+              <li><i /><div><strong>Run as administrator</strong><p>Only grant administrator access if you trust the download source and understand why Iridium needs it.</p></div></li>
             </ul>
             <div className="notice-actions">
               <a className="primary-action" href="https://work.ink/33yZ/iridium-download" target="_blank" rel="noopener noreferrer"><Download size={17} /> Continue to download</a>
