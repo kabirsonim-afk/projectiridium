@@ -330,6 +330,38 @@ function ProductWindow() {
 function IridiumPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [downloadOpen, setDownloadOpen] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
+  const completeIntro = useCallback(() => setIntroDone(true), []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("intro-lock", !introDone);
+    return () => document.documentElement.classList.remove("intro-lock");
+  }, [introDone]);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const targets = document.querySelectorAll<HTMLElement>("[data-magnetic]");
+    const move = (event: PointerEvent) => {
+      const el = event.currentTarget as HTMLElement;
+      const bounds = el.getBoundingClientRect();
+      const dx = (event.clientX - (bounds.left + bounds.width / 2)) / bounds.width;
+      const dy = (event.clientY - (bounds.top + bounds.height / 2)) / bounds.height;
+      el.style.translate = `${(dx * 9).toFixed(1)}px ${(dy * 6).toFixed(1)}px`;
+    };
+    const leave = (event: PointerEvent) => {
+      (event.currentTarget as HTMLElement).style.translate = "0px 0px";
+    };
+    targets.forEach((target) => {
+      target.addEventListener("pointermove", move);
+      target.addEventListener("pointerleave", leave);
+    });
+    return () => {
+      targets.forEach((target) => {
+        target.removeEventListener("pointermove", move);
+        target.removeEventListener("pointerleave", leave);
+      });
+    };
+  }, []);
 
   useEffect(() => {
     if (!downloadOpen) return;
@@ -377,6 +409,8 @@ function IridiumPage() {
       const y = (event.clientY - bounds.top) / bounds.height - 0.5;
       card.style.setProperty("--card-tilt-x", `${y * -3}deg`);
       card.style.setProperty("--card-tilt-y", `${x * 3}deg`);
+      card.style.setProperty("--mx", `${((x + 0.5) * 100).toFixed(1)}%`);
+      card.style.setProperty("--my", `${((y + 0.5) * 100).toFixed(1)}%`);
     };
     const onLeave = (event: PointerEvent) => {
       const card = event.currentTarget as HTMLElement;
@@ -397,7 +431,9 @@ function IridiumPage() {
   }, []);
 
   return (
-    <main className="site-shell">
+    <main className={introDone ? "site-shell" : "site-shell intro-wait"}>
+      {!introDone && <IntroSequence onComplete={completeIntro} />}
+      <SignalCursor />
       <section className="hero" id="top">
         <SignalField />
         <div className="grid-overlay" aria-hidden="true" />
