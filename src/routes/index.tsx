@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   Activity,
   ArrowDown,
@@ -161,6 +161,145 @@ function SignalField() {
   return <canvas ref={ref} className="signal-field" aria-hidden="true" />;
 }
 
+const WORD_PATHS = [
+  "M18 10V110",
+  "M52 110V10H84C98 10 104 19 104 33C104 47 98 56 84 56H52M84 56L104 110",
+  "M132 10V110",
+  "M160 110V10H178C202 10 216 32 216 60C216 88 202 110 178 110Z",
+  "M244 10V110",
+  "M274 10V78C274 98 284 110 298 110C312 110 322 98 322 78V10",
+  "M350 110V10L384 62L418 10V110",
+];
+
+function IntroMark() {
+  return (
+    <svg className="intro-mark" viewBox="0 0 48 48" aria-hidden="true" fill="none">
+      <path className="trace" d="M7 41 19 18 41 7 30 29 7 41Z" pathLength={1} />
+      <path className="trace t2" d="m8 40 18-11L40 8 29 21 8 40Z" pathLength={1} />
+      <g className="solid">
+        <path d="M7 41 19 18 41 7 30 29 7 41Z" fill="currentColor" opacity=".18" />
+        <path d="m8 40 18-11L40 8 29 21 8 40Z" fill="currentColor" />
+        <path d="m18 31 11-10 4 4-15 6Z" fill="var(--color-background)" opacity=".9" />
+        <path d="M5 26 19 19M10 34l12-9" stroke="currentColor" strokeWidth="2" />
+      </g>
+    </svg>
+  );
+}
+
+function IntroWord() {
+  return (
+    <svg className="intro-word" viewBox="0 0 440 120" aria-hidden="true" fill="none">
+      {WORD_PATHS.map((d, index) => (
+        <path
+          key={index}
+          className="letter"
+          style={{ "--i": index } as CSSProperties}
+          d={d}
+          pathLength={1}
+        />
+      ))}
+    </svg>
+  );
+}
+
+function IntroSequence({ onComplete }: { onComplete: () => void }) {
+  const [phase, setPhase] = useState<"run" | "exit">("run");
+  const [count, setCount] = useState(0);
+  const doneRef = useRef(onComplete);
+  doneRef.current = onComplete;
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      doneRef.current();
+      return;
+    }
+    const start = performance.now();
+    const total = 1650;
+    let raf = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / total);
+      setCount(Math.round((1 - Math.pow(1 - t, 3)) * 100));
+      if (t < 1) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        setPhase("exit");
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  return (
+    <div
+      className={`intro-overlay${phase === "exit" ? " is-exiting" : ""}`}
+      onAnimationEnd={(event) => {
+        if (event.animationName === "intro-exit") doneRef.current();
+      }}
+    >
+      <div className="intro-stage">
+        <IntroMark />
+        <div className="intro-word-wrap">
+          <IntroWord />
+          <span className="intro-scan" />
+        </div>
+        <div className="intro-counter">
+          <span>INITIALIZING IRIDIUM</span>
+          <strong>{String(count).padStart(3, "0")}%</strong>
+          <i className="intro-track"><b style={{ transform: `scaleX(${count / 100})` }} /></i>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SignalCursor() {
+  const dotRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.body.classList.add("signal-cursor");
+    let x = window.innerWidth / 2;
+    let y = window.innerHeight / 2;
+    let ringX = x;
+    let ringY = y;
+    let raf = 0;
+    let active = false;
+    const move = (event: PointerEvent) => {
+      x = event.clientX;
+      y = event.clientY;
+      const target = event.target as Element | null;
+      const hover = Boolean(target?.closest?.("a, button, .bento-card"));
+      if (hover !== active) {
+        active = hover;
+        ringRef.current?.classList.toggle("is-active", active);
+      }
+    };
+    const tick = () => {
+      ringX += (x - ringX) * 0.18;
+      ringY += (y - ringY) * 0.18;
+      if (ringRef.current) ringRef.current.style.transform = `translate(${ringX}px, ${ringY}px)`;
+      if (dotRef.current) dotRef.current.style.transform = `translate(${x}px, ${y}px)`;
+      raf = requestAnimationFrame(tick);
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", move);
+      document.body.classList.remove("signal-cursor");
+    };
+  }, []);
+
+  return (
+    <>
+      <div ref={ringRef} className="cursor-ring" aria-hidden="true" />
+      <div ref={dotRef} className="cursor-dot" aria-hidden="true" />
+    </>
+  );
+}
+
 function ProductWindow() {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -191,6 +330,38 @@ function ProductWindow() {
 function IridiumPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [downloadOpen, setDownloadOpen] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
+  const completeIntro = useCallback(() => setIntroDone(true), []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("intro-lock", !introDone);
+    return () => document.documentElement.classList.remove("intro-lock");
+  }, [introDone]);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const targets = document.querySelectorAll<HTMLElement>("[data-magnetic]");
+    const move = (event: PointerEvent) => {
+      const el = event.currentTarget as HTMLElement;
+      const bounds = el.getBoundingClientRect();
+      const dx = (event.clientX - (bounds.left + bounds.width / 2)) / bounds.width;
+      const dy = (event.clientY - (bounds.top + bounds.height / 2)) / bounds.height;
+      el.style.translate = `${(dx * 9).toFixed(1)}px ${(dy * 6).toFixed(1)}px`;
+    };
+    const leave = (event: PointerEvent) => {
+      (event.currentTarget as HTMLElement).style.translate = "0px 0px";
+    };
+    targets.forEach((target) => {
+      target.addEventListener("pointermove", move);
+      target.addEventListener("pointerleave", leave);
+    });
+    return () => {
+      targets.forEach((target) => {
+        target.removeEventListener("pointermove", move);
+        target.removeEventListener("pointerleave", leave);
+      });
+    };
+  }, []);
 
   useEffect(() => {
     if (!downloadOpen) return;
@@ -238,6 +409,8 @@ function IridiumPage() {
       const y = (event.clientY - bounds.top) / bounds.height - 0.5;
       card.style.setProperty("--card-tilt-x", `${y * -3}deg`);
       card.style.setProperty("--card-tilt-y", `${x * 3}deg`);
+      card.style.setProperty("--mx", `${((x + 0.5) * 100).toFixed(1)}%`);
+      card.style.setProperty("--my", `${((y + 0.5) * 100).toFixed(1)}%`);
     };
     const onLeave = (event: PointerEvent) => {
       const card = event.currentTarget as HTMLElement;
@@ -258,7 +431,9 @@ function IridiumPage() {
   }, []);
 
   return (
-    <main className="site-shell">
+    <main className={introDone ? "site-shell" : "site-shell intro-wait"}>
+      {!introDone && <IntroSequence onComplete={completeIntro} />}
+      <SignalCursor />
       <section className="hero" id="top">
         <SignalField />
         <div className="grid-overlay" aria-hidden="true" />
@@ -267,7 +442,7 @@ function IridiumPage() {
           <nav className="nav-links" aria-label="Main navigation">
             <a href="#interface">Interface</a><a href="#capabilities">Capabilities</a><a href="#status">Status</a>
           </nav>
-          <a className="nav-download" href="#download"><Download size={14} /> Download</a>
+          <a className="nav-download" href="#download" data-magnetic><Download size={14} /> Download</a>
           <button className="menu-button" type="button" aria-label="Toggle menu" onClick={() => setMenuOpen((open) => !open)}>
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -280,7 +455,7 @@ function IridiumPage() {
             <h1 className="reveal-two">STRIKE<br /><span>BEYOND</span><br />LIMITS.</h1>
             <p className="hero-lede reveal-three">A precision-built Windows executor with a focused workspace, fast workflow, and uncompromising control.</p>
             <div className="hero-actions reveal-four">
-              <a href="#download" className="primary-action"><Download size={18} />Download for Windows</a>
+              <a href="#download" className="primary-action" data-magnetic><Download size={18} />Download for Windows</a>
               <a href="#interface" className="text-action">Explore the interface <ArrowDown size={16} /></a>
             </div>
             <div className="hero-specs reveal-four"><span>WINDOWS 10 / 11</span><span>X64 BUILD</span><span>VERSION 1.0</span></div>
@@ -327,7 +502,7 @@ function IridiumPage() {
         <span className="kicker">04 / DOWNLOAD</span>
         <h2>ENTER THE<br /><em>IRIDIUM FIELD.</em></h2>
         <p>The Iridium Windows build is live. Check the requirements before starting the download.</p>
-        <button className="download-button" type="button" onClick={() => setDownloadOpen(true)}><Download size={19} /> Download for Windows</button>
+        <button className="download-button" type="button" data-magnetic onClick={() => setDownloadOpen(true)}><Download size={19} /> Download for Windows</button>
         <div className="download-meta"><span>WINDOWS 10 / 11</span><i /><span>64-BIT</span><i /><span>BUILD 01</span></div>
       </section>
 
