@@ -442,7 +442,7 @@ function IridiumPage() {
           <nav className="nav-links" aria-label="Main navigation">
             <a href="#interface">Interface</a><a href="#capabilities">Capabilities</a><a href="#status">Status</a>
           </nav>
-          <a className="nav-download" href="#download"><Download size={14} /> Download</a>
+          <a className="nav-download" href="#download" data-magnetic><Download size={14} /> Download</a>
           <button className="menu-button" type="button" aria-label="Toggle menu" onClick={() => setMenuOpen((open) => !open)}>
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -455,7 +455,7 @@ function IridiumPage() {
             <h1 className="reveal-two">STRIKE<br /><span>BEYOND</span><br />LIMITS.</h1>
             <p className="hero-lede reveal-three">A precision-built Windows executor with a focused workspace, fast workflow, and uncompromising control.</p>
             <div className="hero-actions reveal-four">
-              <a href="#download" className="primary-action"><Download size={18} />Download for Windows</a>
+              <a href="#download" className="primary-action" data-magnetic><Download size={18} />Download for Windows</a>
               <a href="#interface" className="text-action">Explore the interface <ArrowDown size={16} /></a>
             </div>
             <div className="hero-specs reveal-four"><span>WINDOWS 10 / 11</span><span>X64 BUILD</span><span>VERSION 1.0</span></div>
@@ -502,7 +502,7 @@ function IridiumPage() {
         <span className="kicker">04 / DOWNLOAD</span>
         <h2>ENTER THE<br /><em>IRIDIUM FIELD.</em></h2>
         <p>The Iridium Windows build is live. Check the requirements before starting the download.</p>
-        <button className="download-button" type="button" onClick={() => setDownloadOpen(true)}><Download size={19} /> Download for Windows</button>
+        <button className="download-button" type="button" data-magnetic onClick={() => setDownloadOpen(true)}><Download size={19} /> Download for Windows</button>
         <div className="download-meta"><span>WINDOWS 10 / 11</span><i /><span>64-BIT</span><i /><span>BUILD 01</span></div>
       </section>
 
