@@ -12,6 +12,13 @@ function AnimatedCharacter({ stage }: { stage: React.RefObject<HTMLDivElement | 
   const target = useRef({ x: 0, y: 0 });
   const character = useMemo(() => clone(scene), [scene]);
   const { actions } = useAnimations(animations, rig);
+  const framing = useMemo(() => {
+    const bounds = new THREE.Box3().setFromObject(character);
+    const size = bounds.getSize(new THREE.Vector3());
+    const center = bounds.getCenter(new THREE.Vector3());
+    const largest = Math.max(size.x, size.y, size.z);
+    return { offset: new THREE.Vector3(-center.x, -bounds.min.y, -center.z), scale: largest > 0 ? 2.65 / largest : 1 };
+  }, [character]);
 
   useLayoutEffect(() => {
     character.traverse((object) => {
@@ -62,8 +69,10 @@ function AnimatedCharacter({ stage }: { stage: React.RefObject<HTMLDivElement | 
   });
 
   return (
-    <group ref={rig}>
-      <primitive object={character} scale={0.82} />
+    <group ref={rig} position={[0, -1.05, 0]}>
+      <group position={framing.offset} scale={framing.scale}>
+        <primitive object={character} />
+      </group>
     </group>
   );
 }
@@ -76,7 +85,7 @@ export default function CharacterScene() {
   return (
     <div ref={stage} className="character-scene" aria-label="Animated 3D character">
       <Canvas
-        camera={{ position: [0, 2.15, 8.2], fov: 34 }}
+        camera={{ position: [0, 1.45, 5.3], fov: 34 }}
         dpr={[1, 1.5]}
         gl={{ alpha: true, antialias: true }}
       >

@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { ClientOnly, createFileRoute } from "@tanstack/react-router";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   Activity,
   ArrowDown,
@@ -13,6 +13,8 @@ import {
   Zap,
 } from "lucide-react";
 import interfaceAsset from "@/assets/iridium-interface.png.asset.json";
+
+const CharacterScene = lazy(() => import("@/components/CharacterScene"));
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -323,6 +325,14 @@ function ProductWindow() {
       <figure className="interface-frame">
         <img src={interfaceAsset.url} alt="Iridium executor interface showing the Explorer, script workspace, and terminal" />
       </figure>
+      <div className="character-scene-frame">
+        <ClientOnly fallback={<div className="character-scene character-scene-loading" aria-hidden="true" />}>
+          <Suspense fallback={<div className="character-scene character-scene-loading" aria-hidden="true" />}>
+            <CharacterScene />
+          </Suspense>
+        </ClientOnly>
+        <span className="character-scene-label"><i /> IRIDIUM / IN MOTION</span>
+      </div>
     </div>
   );
 }

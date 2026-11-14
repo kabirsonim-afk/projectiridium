@@ -121,6 +121,12 @@ h1 span, h2 em { color: var(--signal); font-style: normal; }
 .product-glow { position: absolute; inset: 12% 8%; background: color-mix(in oklab, var(--signal) 24%, transparent); filter: blur(80px); z-index: -1; }
 .interface-frame { position: relative; margin: 0; overflow: hidden; aspect-ratio: 1185 / 768; border: 1px solid color-mix(in oklab, var(--foreground) 15%, transparent); border-radius: var(--radius-lg); background: var(--panel); box-shadow: 0 45px 100px color-mix(in oklab, var(--background) 80%, transparent), 0 0 42px color-mix(in oklab, var(--signal) 13%, transparent); }
 .interface-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.character-scene-frame { position: absolute; z-index: 3; right: -4%; bottom: -12%; width: 39%; height: 75%; pointer-events: none; }
+.character-scene { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+.character-scene canvas { display: block; width: 100% !important; height: 100% !important; }
+.character-scene-loading { opacity: 0; }
+.character-scene-label { position: absolute; right: 8%; bottom: 7%; display: inline-flex; align-items: center; gap: 7px; color: var(--muted-foreground); font-family: var(--font-mono); font-size: .5rem; letter-spacing: .12em; white-space: nowrap; }
+.character-scene-label i { width: 5px; height: 5px; flex: 0 0 auto; border-radius: 50%; background: var(--signal); box-shadow: 0 0 9px var(--signal); }
 .hero-index { position: absolute; bottom: 25px; left: 32px; display: flex; align-items: center; gap: 10px; color: color-mix(in oklab, var(--foreground) 28%, transparent); font-size: .6rem; transform: rotate(-90deg); transform-origin: left center; }
 .hero-index i { width: 45px; height: 1px; background: var(--border); }
 
@@ -297,6 +303,8 @@ body.signal-cursor .cursor-dot, body.signal-cursor .cursor-ring { opacity: 1; }
   .hero-actions { align-items: flex-start; flex-direction: column; }
   .hero-specs { flex-wrap: wrap; gap: 10px 14px; }
   .hero-specs span + span { padding-left: 14px; }
+  .character-scene-frame { position: relative; right: auto; bottom: auto; width: 100%; height: min(78vw, 360px); margin-top: -36px; }
+  .character-scene-label { right: 5%; bottom: 5%; font-size: .46rem; }
   .interface-frame { border-radius: var(--radius-md); }
   .statement-band { height: 62px; }
   .capabilities { padding-top: 85px; padding-bottom: 90px; }
