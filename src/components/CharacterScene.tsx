@@ -17,7 +17,7 @@ function AnimatedCharacter({ stage }: { stage: React.RefObject<HTMLDivElement | 
     const size = bounds.getSize(new THREE.Vector3());
     const center = bounds.getCenter(new THREE.Vector3());
     const largest = Math.max(size.x, size.y, size.z);
-    return { offset: new THREE.Vector3(-center.x, -bounds.min.y, -center.z), scale: largest > 0 ? 2.65 / largest : 1 };
+    return { offset: new THREE.Vector3(-center.x, -bounds.min.y, -center.z), scale: largest > 0 ? 1.9 / largest : 1 };
   }, [character]);
 
   useLayoutEffect(() => {
@@ -30,25 +30,28 @@ function AnimatedCharacter({ stage }: { stage: React.RefObject<HTMLDivElement | 
   }, [character]);
 
   useEffect(() => {
-    const bounds = stage.current?.getBoundingClientRect();
     const move = (event: PointerEvent) => {
       const rect = stage.current?.getBoundingClientRect();
-      if (!rect || event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
-        pointer.current = { x: 0, y: 0 };
-        return;
-      }
+      if (!rect) return;
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
       pointer.current = {
-        x: ((event.clientX - rect.left) / rect.width - 0.5) * 2,
-        y: ((event.clientY - rect.top) / rect.height - 0.5) * 2,
+        x: Math.max(-1, Math.min(1, (event.clientX - cx) / (window.innerWidth / 2))),
+        y: Math.max(-1, Math.min(1, (event.clientY - cy) / (window.innerHeight / 2))),
       };
     };
-    if (bounds) window.addEventListener("pointermove", move, { passive: true });
-    return () => window.removeEventListener("pointermove", move);
+    const leave = () => { pointer.current = { x: 0, y: 0 }; };
+    window.addEventListener("pointermove", move, { passive: true });
+    document.addEventListener("pointerleave", leave);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerleave", leave);
+    };
   }, [stage]);
 
   useEffect(() => {
     const idleName = ["idle", "idle v2", "idle v2 (from run)"].find((name) => actions[name]);
-    const idle = idleName ? actions[idleName] : undefined;
+    const idle = idleName ? actions[idleName] : Object.values(actions)[0];
     idle?.reset().fadeIn(0.3).play();
     return () => {
       idle?.fadeOut(0.2);
@@ -65,11 +68,11 @@ function AnimatedCharacter({ stage }: { stage: React.RefObject<HTMLDivElement | 
     group.rotation.x = target.current.y * -0.08;
     group.rotation.z = target.current.x * -0.035;
     group.position.x = target.current.x * 0.1;
-    group.position.y = Math.sin(state.clock.elapsedTime * 1.4) * 0.045;
+    group.position.y = -1.15 + Math.sin(state.clock.elapsedTime * 1.4) * 0.045;
   });
 
   return (
-    <group ref={rig} position={[0, -1.05, 0]}>
+    <group ref={rig} position={[0, -1.15, 0]}>
       <group position={framing.offset} scale={framing.scale}>
         <primitive object={character} />
       </group>
@@ -83,9 +86,9 @@ export default function CharacterScene() {
   const stage = useRef<HTMLDivElement>(null);
 
   return (
-    <div ref={stage} className="character-scene" aria-label="Animated 3D character">
+    <div ref={stage} className="character-scene" aria-label="Animated 3D character" data-scene-ready>
       <Canvas
-        camera={{ position: [0, 1.45, 5.3], fov: 34 }}
+        camera={{ position: [0, 0, 6.2], fov: 34 }}
         dpr={[1, 1.5]}
         gl={{ alpha: true, antialias: true }}
       >
