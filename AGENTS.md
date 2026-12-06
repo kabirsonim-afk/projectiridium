@@ -13,4 +13,4 @@
 
 - Keep Iridium as a single scrolling product page at `/`; its compact section navigation is intentionally anchor-based.
 - Keep the interactive hero background dependency-free with Canvas and reduced-motion support for a lightweight first load.
-- Keep the animated GLB character isolated in a lazy-loaded, client-only React Three Fiber scene so the page remains SSR-safe and the model can animate independently.
+- Keep the original procedural character in a lazy-loaded, client-only React Three Fiber scene, portal its fixed journey layer to the document body to avoid page overflow clipping, and keep scroll-driven motion in refs so frame updates stay render-free and SSR-safe.

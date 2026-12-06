@@ -1,5 +1,6 @@
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import {
   Activity,
   ArrowDown,
@@ -325,14 +326,6 @@ function ProductWindow() {
       <figure className="interface-frame">
         <img src={interfaceAsset.url} alt="Iridium executor interface showing the Explorer, script workspace, and terminal" />
       </figure>
-      <div className="character-scene-frame">
-        <ClientOnly fallback={<div className="character-scene character-scene-loading" aria-hidden="true" />}>
-          <Suspense fallback={<div className="character-scene character-scene-loading" aria-hidden="true" />}>
-            <CharacterScene />
-          </Suspense>
-        </ClientOnly>
-        <span className="character-scene-label"><i /> IRIDIUM / IN MOTION</span>
-      </div>
     </div>
   );
 }
@@ -341,7 +334,12 @@ function IridiumPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [downloadOpen, setDownloadOpen] = useState(false);
   const [introDone, setIntroDone] = useState(false);
+  const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null);
   const completeIntro = useCallback(() => setIntroDone(true), []);
+
+  useEffect(() => {
+    setPortalRoot(document.body);
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle("intro-lock", !introDone);
@@ -444,6 +442,17 @@ function IridiumPage() {
     <main className={introDone ? "site-shell" : "site-shell intro-wait"}>
       {!introDone && <IntroSequence onComplete={completeIntro} />}
       <SignalCursor />
+      {portalRoot && createPortal(
+        <div className={`character-journey${introDone ? " is-active" : ""}`} aria-hidden="true">
+          <ClientOnly fallback={null}>
+            <Suspense fallback={null}>
+              <CharacterScene />
+            </Suspense>
+          </ClientOnly>
+          <span className="character-scene-label"><i /> IRIDIUM / IN MOTION</span>
+        </div>,
+        portalRoot,
+      )}
       <section className="hero" id="top">
         <SignalField />
         <div className="grid-overlay" aria-hidden="true" />
