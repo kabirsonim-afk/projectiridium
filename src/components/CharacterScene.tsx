@@ -126,11 +126,11 @@ function IridiumCharacter({
     const mode = running ? "run" : "idle";
     if (lastMode.current !== mode) {
       lastMode.current = mode;
-      if (stage.current) stage.current.dataset.characterMotion = mode;
+      if (stage.current) stage.current.dataset["characterMotion"] = mode;
     }
     if (!firstFrame.current) {
       firstFrame.current = true;
-      if (stage.current) stage.current.dataset.sceneReady = "true";
+      if (stage.current) stage.current.dataset["sceneReady"] = "true";
     }
   });
 
@@ -347,7 +347,7 @@ export default function CharacterScene() {
         <ambientLight intensity={1.45} />
         <directionalLight position={[3, 5, 6]} intensity={2.2} />
         <directionalLight position={[-4, 2, -3]} intensity={1.15} />
-        <pointLight position={[1, 2, 3]} color={palette?.signal} intensity={palette ? 0.6 : 0} />
+        {palette && <pointLight position={[1, 2, 3]} color={palette.signal} intensity={0.6} />}
         {palette && <IridiumCharacter palette={palette} journey={journey} stage={stage} />}
       </Canvas>
     </div>
