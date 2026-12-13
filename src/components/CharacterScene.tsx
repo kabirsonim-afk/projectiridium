@@ -111,11 +111,11 @@ function Avatar() {
     const wrapper = state.gl.domElement.parentElement;
     if (wrapper) {
       if (!ready.current) {
-        wrapper.dataset.sceneReady = "true";
+        wrapper.dataset["sceneReady"] = "true";
         ready.current = true;
       }
-      wrapper.dataset.characterMotion = run > 0.3 ? "running" : "idle";
-      wrapper.dataset.scrollProgress = progress.toFixed(2);
+      wrapper.dataset["characterMotion"] = run > 0.3 ? "running" : "idle";
+      wrapper.dataset["scrollProgress"] = progress.toFixed(2);
     }
   });
 
